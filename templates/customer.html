@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="card">
+  <h2>Customer Panel</h2>
+
+  <h3>Available Slots</h3>
+  {% if available_slots %}
+    <form method="post">
+      <div class="row">
+        <select name="slot_id" required>
+          {% for s in available_slots %}
+            <option value="{{ s.id }}">{{ s.slot_dt }} ({{ s.duration_min }} min)</option>
+          {% endfor %}
+        </select>
+
+        <select name="payment_method">
+          <option value="cash">Cash</option>
+          <option value="online_simulated">Online (Simulated)</option>
+        </select>
+
+        <button type="submit">Book Appointment</button>
+      </div>
+    </form>
+  {% else %}
+    <p>No available slots.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>My Appointments</h3>
+  {% if my_appointments %}
+    <table>
+      <thead>
+        <tr>
+          <th>Date/Time</th>
+          <th>Duration</th>
+          <th>Price</th>
+          <th>Payment Method</th>
+          <th>Payment Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in my_appointments %}
+          <tr>
+            <td>{{ a.slot_dt }}</td>
+            <td>{{ a.duration_min }} min</td>
+            <td>{{ "%.2f"|format(a.price) }}</td>
+            <td>{{ a.payment_method }}</td>
+            <td>{{ a.payment_status }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No appointments yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

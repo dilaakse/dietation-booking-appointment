@@ -1,0 +1,85 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="card">
+  <h2>Admin Panel (Dietitian)</h2>
+  <p><strong>Total Revenue (Paid):</strong> {{ "%.2f"|format(revenue) }}</p>
+</div>
+
+<div class="card">
+  <h3>Create Slot</h3>
+  <form method="post">
+    <input type="hidden" name="action" value="add_slot" />
+    <div class="row">
+      <input type="datetime-local" name="slot_dt" required />
+      <input type="number" name="duration_min" value="30" min="15" step="5" />
+      <button type="submit">Add Slot</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h3>All Appointments</h3>
+  {% if appointments %}
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Date/Time</th>
+          <th>Price</th>
+          <th>Method</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in appointments %}
+          <tr>
+            <td>{{ a.username }}</td>
+            <td>{{ a.slot_dt }}</td>
+            <td>{{ "%.2f"|format(a.price) }}</td>
+            <td>{{ a.payment_method }}</td>
+            <td>{{ a.payment_status }}</td>
+            <td>
+              {% if a.payment_status != "paid" %}
+                <form method="post" style="margin:0;">
+                  <input type="hidden" name="action" value="mark_paid" />
+                  <input type="hidden" name="appointment_id" value="{{ a.id }}" />
+                  <button type="submit">Mark as Paid</button>
+                </form>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No appointments yet.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>All Slots</h3>
+  {% if slots %}
+    <table>
+      <thead>
+        <tr>
+          <th>Date/Time</th>
+          <th>Duration</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in slots %}
+          <tr>
+            <td>{{ s.slot_dt }}</td>
+            <td>{{ s.duration_min }} min</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No slots created.</p>
+  {% endif %}
+</div>
+{% endblock %}
